@@ -53,29 +53,29 @@ function buildRegistry(providers: Map<string, Provider>, config: TriModelConfig)
     // back to deepseek-v4-flash (old callers upgrade transparently).
     registry['deepseek-chat'] = {
       primary: 'deepseek',
-      fallback: 'glm-5.3-flash',
+      fallback: 'deepseek-flash',
       timeoutMs: config.requestTimeoutMs,
     };
     registry['deepseek-reasoner'] = {
       primary: 'deepseek',
-      fallback: 'glm-5.3-flash',
+      fallback: 'deepseek-flash',
       timeoutMs: config.requestTimeoutMs,
     };
     registry['deepseek-v4-pro'] = {
       primary: 'deepseek',
-      fallback: 'glm-5.3-flash',
+      fallback: 'deepseek-flash',
       timeoutMs: config.requestTimeoutMs * 2,
     };
     registry['deepseek-v4-flash'] = {
       primary: 'deepseek',
-      fallback: 'glm-5.3-flash',
+      fallback: 'deepseek-flash',
       timeoutMs: config.requestTimeoutMs,
     };
     // deepseek-flash：CEO 948 统一定谳在册名（WO-D7-CARRYOVER-P2·非别名映射
-    // 直连 deepseek 供给轨；fallback 兜底 glm-5.3-flash 同族形）。
+    // 直连 deepseek 供给轨；fallback 兜底 deepseek-flash 同轨自族（CTO 2026-12-07 00:19 裁·GLM 期硬编码残留清））。
     registry['deepseek-flash'] = {
       primary: 'deepseek',
-      fallback: 'glm-5.3-flash',
+      fallback: 'deepseek-flash',
       timeoutMs: config.requestTimeoutMs,
     };
   }
@@ -140,7 +140,7 @@ registry['claude-sonnet-4-20250514'] = {
     };
     registry['claude-haiku-3-5-20250514'] = {
       primary: 'anthropic',
-      fallback: 'glm-5.3-flash',
+      fallback: 'deepseek-flash',
       timeoutMs: config.requestTimeoutMs,
     };
     registry['claude-opus-4-20250514'] = {
@@ -159,12 +159,12 @@ registry['claude-sonnet-4-20250514'] = {
     };
     registry['gpt-5-mini'] = {
       primary: 'openai',
-      fallback: 'glm-5.3-flash',
+      fallback: 'deepseek-flash',
       timeoutMs: config.requestTimeoutMs,
     };
     registry['gpt-5-nano'] = {
       primary: 'openai',
-      fallback: 'glm-5.3-flash',
+      fallback: 'deepseek-flash',
       timeoutMs: config.requestTimeoutMs,
     };
   }
