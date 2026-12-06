@@ -15,6 +15,21 @@ import {
 
 const MAX_FALLBACK_DEPTH = 2;
 
+/** CTO 2026-12-07 02:15 裁（CEO 兜底三律·配置化）：fallback 单点常量——全文件唯一 fallback 字面量。 */
+export const DEFAULT_FALLBACK_MODEL = 'deepseek-flash';
+
+/** 兜底解析单点（CTO 2026-12-07 02:15 落码形）：card.fallback_model → env TRIMODEL_FALLBACK_MODEL
+ *  → DEFAULT_FALLBACK_MODEL（card/env 均 trim 非空才用·空/缺→常量）。buildRegistry 解析一次。 */
+export function resolveFallbackModel(card?: { fallback_model?: string } | null): {
+  model: string; source: 'card' | 'env' | 'default';
+} {
+  const c = String(card?.fallback_model ?? '').trim();
+  if (c) return { model: c, source: 'card' };
+  const e = String(process.env.TRIMODEL_FALLBACK_MODEL ?? '').trim();
+  if (e) return { model: e, source: 'env' };
+  return { model: DEFAULT_FALLBACK_MODEL, source: 'default' };
+}
+
 // ── LG-006 额度接力链（双席合流稿 f312a695；BOD 终裁四项全批）────────────────
 // TRIMODEL_FALLBACK_CHAIN env：逗号分隔有序候选池（如
 // "glm-5.3-flash@anthropic,glm-5.3-flash@deepseek-anthropic,deepseek-v4-flash"）。
@@ -44,6 +59,10 @@ export function parseFallbackChain(raw: string | undefined | null): ChainNode[] 
 
 function buildRegistry(providers: Map<string, Provider>, config: TriModelConfig): ModelRegistry {
   const registry: ModelRegistry = {};
+  // CTO 2026-12-07 02:15：fallback 解析一次（registry 各项共用·启动 log 一行·值可印非密）
+  const _fbRes = resolveFallbackModel((config as unknown as { card?: { fallback_model?: string } }).card);
+  const _fb = _fbRes.model;
+  console.log(`[trimodel] fallback_model=${_fb} source=${_fbRes.source}`);
   const hasTmv = providers.has('trimetaverse');
 
   // DeepSeek models (Phase 1, fallback chain fixed Phase 2)
@@ -53,29 +72,29 @@ function buildRegistry(providers: Map<string, Provider>, config: TriModelConfig)
     // back to deepseek-v4-flash (old callers upgrade transparently).
     registry['deepseek-chat'] = {
       primary: 'deepseek',
-      fallback: 'deepseek-flash',
+      fallback: _fb,
       timeoutMs: config.requestTimeoutMs,
     };
     registry['deepseek-reasoner'] = {
       primary: 'deepseek',
-      fallback: 'deepseek-flash',
+      fallback: _fb,
       timeoutMs: config.requestTimeoutMs,
     };
     registry['deepseek-v4-pro'] = {
       primary: 'deepseek',
-      fallback: 'deepseek-flash',
+      fallback: _fb,
       timeoutMs: config.requestTimeoutMs * 2,
     };
     registry['deepseek-v4-flash'] = {
       primary: 'deepseek',
-      fallback: 'deepseek-flash',
+      fallback: _fb,
       timeoutMs: config.requestTimeoutMs,
     };
     // deepseek-flash：CEO 948 统一定谳在册名（WO-D7-CARRYOVER-P2·非别名映射
     // 直连 deepseek 供给轨；fallback 兜底 deepseek-flash 同轨自族（CTO 2026-12-07 00:19 裁·GLM 期硬编码残留清））。
     registry['deepseek-flash'] = {
       primary: 'deepseek',
-      fallback: 'deepseek-flash',
+      fallback: _fb,
       timeoutMs: config.requestTimeoutMs,
     };
   }
@@ -140,7 +159,7 @@ registry['claude-sonnet-4-20250514'] = {
     };
     registry['claude-haiku-3-5-20250514'] = {
       primary: 'anthropic',
-      fallback: 'deepseek-flash',
+      fallback: _fb,
       timeoutMs: config.requestTimeoutMs,
     };
     registry['claude-opus-4-20250514'] = {
@@ -159,12 +178,12 @@ registry['claude-sonnet-4-20250514'] = {
     };
     registry['gpt-5-mini'] = {
       primary: 'openai',
-      fallback: 'deepseek-flash',
+      fallback: _fb,
       timeoutMs: config.requestTimeoutMs,
     };
     registry['gpt-5-nano'] = {
       primary: 'openai',
-      fallback: 'deepseek-flash',
+      fallback: _fb,
       timeoutMs: config.requestTimeoutMs,
     };
   }
