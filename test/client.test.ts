@@ -9,6 +9,8 @@ const testConfig: TriModelConfig = {
   deepseekAnthropicBaseUrl: 'https://api.deepseek.com/anthropic',
   anthropicApiKey: 'ant-test-mock-key',
   anthropicBaseUrl: 'https://api.anthropic.com',
+  glmAnthropicApiKey: '',
+  glmAnthropicBaseUrl: 'https://open.bigmodel.cn/api/anthropic',
   openaiApiKey: 'sk-openai-test-mock-key',
   openaiBaseUrl: 'https://api.openai.com',
   trimetaverseApiKey: 'tmv-sk-dev-test',

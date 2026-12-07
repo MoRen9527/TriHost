@@ -131,21 +131,21 @@ function buildRegistry(providers: Map<string, Provider>, config: TriModelConfig)
   // 是 CC 宿主的上下文档位后缀别名，与裸名同路由。
   if (providers.has('anthropic')) {
     registry['glm-5.3'] = {
-      primary: 'anthropic',
+      primary: 'glm-anthropic',
       timeoutMs: config.requestTimeoutMs * 2,
     };
     registry['glm-5.3[1M]'] = {
-      primary: 'anthropic',
+      primary: 'glm-anthropic',
       timeoutMs: config.requestTimeoutMs * 2,
     };
     // flash 档（2026-08-27）：glm-5.3-flash 为 bigmodel.cn 正典 ID（大写为别名，
     // 上游归一返回 glm-5.3-flash）；R/M 面编排档位切换用
     registry['glm-5.3-flash'] = {
-      primary: 'anthropic',
+      primary: 'glm-anthropic',
       timeoutMs: config.requestTimeoutMs * 2,
     };
     registry['GLM-5.3-Flash'] = {
-      primary: 'anthropic',
+      primary: 'glm-anthropic',
       timeoutMs: config.requestTimeoutMs * 2,
     };
     registry['GLM-4.7-Flash'] = {
@@ -224,6 +224,9 @@ export class ModelClient {
     // Anthropic native (Phase 2)
     if (config.anthropicApiKey) {
       this.providers.set('anthropic', new AnthropicProvider(config.anthropicApiKey, config.anthropicBaseUrl));
+      // CTO 2026-12-07 08:03 c′：GLM 正门 provider——GLM 名走 GLM 端点（bigmodel/8460 drop-in·
+      // 非写死）·DS/claude 面零变·ANTHROPIC_BASE_URL 不动（供给红根因=一 provider 撑两族）
+      this.providers.set('glm-anthropic', new AnthropicProvider(config.glmAnthropicApiKey, config.glmAnthropicBaseUrl));
     }
 
     // OpenAI native (Phase 2)

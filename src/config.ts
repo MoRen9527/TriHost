@@ -20,6 +20,8 @@ export interface TriModelConfig {
   // Anthropic native (L1 — Phase 2)
   anthropicApiKey: string;
   anthropicBaseUrl: string;
+    glmAnthropicApiKey: string;
+    glmAnthropicBaseUrl: string;
 
   // OpenAI native (L1 — Phase 2)
   openaiApiKey: string;
@@ -46,6 +48,8 @@ export function readConfig(): TriModelConfig {
 
     anthropicApiKey: process.env.ANTHROPIC_API_KEY ?? '',
     anthropicBaseUrl: process.env.ANTHROPIC_BASE_URL ?? 'https://api.anthropic.com',
+    glmAnthropicApiKey: process.env.GLM_API_KEY ?? '',
+    glmAnthropicBaseUrl: process.env.GLM_ANTHROPIC_BASE_URL ?? 'https://open.bigmodel.cn/api/anthropic',
 
     openaiApiKey: process.env.OPENAI_API_KEY ?? '',
     openaiBaseUrl: process.env.OPENAI_BASE_URL ?? 'https://api.openai.com',
