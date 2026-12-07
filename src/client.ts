@@ -18,6 +18,9 @@ const MAX_FALLBACK_DEPTH = 2;
 /** CTO 2026-12-07 02:15 裁（CEO 兜底三律·配置化）：fallback 单点常量——全文件唯一 fallback 字面量。 */
 export const DEFAULT_FALLBACK_MODEL = 'deepseek-flash';
 
+/** TMV 轨同款单点（CTO 08:15 补①·trimetaverse 路由名轨非模型兜底轨——常量单点防字面量散布）。 */
+export const DEFAULT_TMV_FALLBACK_MODEL = 'tmv-deepseek-chat';
+
 /** 兜底解析单点（CTO 2026-12-07 02:15 落码形）：card.fallback_model → env TRIMODEL_FALLBACK_MODEL
  *  → DEFAULT_FALLBACK_MODEL（card/env 均 trim 非空才用·空/缺→常量）。buildRegistry 解析一次。 */
 export function resolveFallbackModel(card?: { fallback_model?: string } | null): {
@@ -104,7 +107,7 @@ function buildRegistry(providers: Map<string, Provider>, config: TriModelConfig)
     Object.assign(registry, {
       'tmv-deepseek-chat': {
         primary: 'trimetaverse',
-        fallback: providers.has('deepseek') ? 'deepseek-v4-flash' : undefined,
+        fallback: providers.has('deepseek') ? _fb : undefined,
         timeoutMs: config.requestTimeoutMs,
       },
       'tmv-deepseek-reasoner': {
@@ -114,12 +117,13 @@ function buildRegistry(providers: Map<string, Provider>, config: TriModelConfig)
       },
       'tmv-deepseek-v4-pro': {
         primary: 'trimetaverse',
-        fallback: 'tmv-deepseek-chat',
+                // CTO 08:15 补①：TMV 轨名常量单点（trimetaverse 路由·非模型兜底轨）
+        fallback: DEFAULT_TMV_FALLBACK_MODEL,
         timeoutMs: config.requestTimeoutMs * 2,
       },
       'tmv-deepseek-v4-flash': {
         primary: 'trimetaverse',
-        fallback: 'tmv-deepseek-v4-pro',
+                fallback: DEFAULT_TMV_FALLBACK_MODEL,   // tmv-deepseek-v4-pro 的 TMV 轨兜底（同轨常量单点）
         timeoutMs: config.requestTimeoutMs,
       },
     });
@@ -149,12 +153,13 @@ function buildRegistry(providers: Map<string, Provider>, config: TriModelConfig)
       timeoutMs: config.requestTimeoutMs * 2,
     };
     registry['GLM-4.7-Flash'] = {
-      primary: 'anthropic',
+      // CTO 08:15 补③：第五条 GLM 族并入同改（同 root·不并入=留 GLM 名打 DS 400）
+      primary: 'glm-anthropic',
       timeoutMs: config.requestTimeoutMs,
     };
 registry['claude-sonnet-4-20250514'] = {
       primary: 'anthropic',
-      fallback: providers.has('deepseek-anthropic') ? 'deepseek-v4-pro' : 'deepseek-v4-flash',
+      fallback: providers.has('deepseek-anthropic') ? 'deepseek-v4-pro' : _fb,
       timeoutMs: config.requestTimeoutMs * 2,
     };
     registry['claude-haiku-3-5-20250514'] = {
@@ -164,7 +169,7 @@ registry['claude-sonnet-4-20250514'] = {
     };
     registry['claude-opus-4-20250514'] = {
       primary: 'anthropic',
-      fallback: providers.has('deepseek-anthropic') ? 'deepseek-v4-pro' : 'deepseek-v4-flash',
+      fallback: providers.has('deepseek-anthropic') ? 'deepseek-v4-pro' : _fb,
       timeoutMs: config.requestTimeoutMs * 2,
     };
   }
@@ -173,7 +178,7 @@ registry['claude-sonnet-4-20250514'] = {
   if (providers.has('openai')) {
     registry['gpt-5'] = {
       primary: 'openai',
-      fallback: providers.has('deepseek-anthropic') ? 'deepseek-v4-pro' : 'deepseek-v4-flash',
+      fallback: providers.has('deepseek-anthropic') ? 'deepseek-v4-pro' : _fb,
       timeoutMs: config.requestTimeoutMs * 2,
     };
     registry['gpt-5-mini'] = {
@@ -227,6 +232,10 @@ export class ModelClient {
       // CTO 2026-12-07 08:03 c′：GLM 正门 provider——GLM 名走 GLM 端点（bigmodel/8460 drop-in·
       // 非写死）·DS/claude 面零变·ANTHROPIC_BASE_URL 不动（供给红根因=一 provider 撑两族）
       this.providers.set('glm-anthropic', new AnthropicProvider(config.glmAnthropicApiKey, config.glmAnthropicBaseUrl));
+      if (!String(config.glmAnthropicApiKey ?? '').trim()) {
+        // CTO 08:15 补②：空 key=静默打正门 401（比 400 难诊）——warn 留痕不阻断
+        console.warn('[trimodel] glm-anthropic key absent（GLM_API_KEY 未设·正门调用将 401）');
+      }
     }
 
     // OpenAI native (Phase 2)
