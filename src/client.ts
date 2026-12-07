@@ -52,29 +52,29 @@ function buildRegistry(providers: Map<string, Provider>, config: TriModelConfig)
     // backward-compat aliases: primary call 400s on the retired name, then auto-falls
     // back to deepseek-v4-flash (old callers upgrade transparently).
     registry['deepseek-chat'] = {
-      primary: 'deepseek',
+      primary: 'deepseek-anthropic',
       fallback: 'deepseek-flash',
       timeoutMs: config.requestTimeoutMs,
     };
     registry['deepseek-reasoner'] = {
-      primary: 'deepseek',
+      primary: 'deepseek-anthropic',
       fallback: 'deepseek-flash',
       timeoutMs: config.requestTimeoutMs,
     };
     registry['deepseek-v4-pro'] = {
-      primary: 'deepseek',
+      primary: 'deepseek-anthropic',
       fallback: 'deepseek-flash',
       timeoutMs: config.requestTimeoutMs * 2,
     };
     registry['deepseek-v4-flash'] = {
-      primary: 'deepseek',
+      primary: 'deepseek-anthropic',
       fallback: 'deepseek-flash',
       timeoutMs: config.requestTimeoutMs,
     };
     // deepseek-flash：CEO 948 统一定谳在册名（WO-D7-CARRYOVER-P2·非别名映射
     // 直连 deepseek 供给轨；fallback 兜底 deepseek-flash 同轨自族（CTO 2026-12-07 00:19 裁·GLM 期硬编码残留清））。
     registry['deepseek-flash'] = {
-      primary: 'deepseek',
+      primary: 'deepseek-anthropic',
       fallback: 'deepseek-flash',
       timeoutMs: config.requestTimeoutMs,
     };
