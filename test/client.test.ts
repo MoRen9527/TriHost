@@ -75,10 +75,24 @@ describe('ModelClient', () => {
 
   before(() => {
     originalFetch = globalThis.fetch;
+    // 期望校正 2026-12-07（295129d 合并窗·registry DS 新名族 primary 深刷 deepseek-anthropic
+    // =08:22 令 A 面·dsh 成功同形端点 api.deepseek.com/anthropic）：
+    // route 面 mock 增 anthropic /messages 形分叉——Anthropic Messages 响应形
+    // （content blocks/model/stop_reason/usage.input_tokens）；OpenAI 形兜底照旧。
     globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString();
       const body = init?.body ? JSON.parse(init.body as string) : {};
       const model = body.model ?? 'deepseek-chat';
-
+      if (url.includes('/messages')) {
+        return new Response(JSON.stringify({
+          id: `msg_mock_${model}`,
+          model,
+          role: 'assistant',
+          content: [{ type: 'text', text: `Response from ${model}` }],
+          stop_reason: 'end_turn',
+          usage: { input_tokens: 10, output_tokens: 5 },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
       return new Response(JSON.stringify({
         id: `chatcmpl-mock-${model}`,
         model,
